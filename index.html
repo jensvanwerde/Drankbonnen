@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Drankbonnen — 30+ Party</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      height: 100dvh;
+      overflow: hidden;
+      background: #06000f;
+      color: #fff;
+    }
+
+    /* ══════════════════════════════════
+       RETRO BACKGROUND LAYERS
+    ══════════════════════════════════ */
+
+    /* 1. Base dark sky */
+    .bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at 50% 0%, #1a004a 0%, #06000f 65%);
+    }
+
+    /* 2. Stars canvas */
+    #stars { position: fixed; inset: 0; z-index: 1; }
+
+    /* 3. Neon sun/horizon glow */
+    .retro-sun {
+      position: fixed;
+      bottom: 38%; left: 50%;
+      transform: translateX(-50%);
+      width: 280px; height: 140px;
+      background: linear-gradient(to bottom, #ff4400, #ff0077);
+      border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+      box-shadow:
+        0 0 60px 20px rgba(255,60,0,0.35),
+        0 0 120px 40px rgba(255,0,100,0.2);
+      z-index: 2;
+      overflow: hidden;
+    }
+    /* Stripes on the sun */
+    .retro-sun::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 10px,
+        #06000f 10px,
+        #06000f 14px
+      );
+    }
+
+    /* 4. Perspective neon grid */
+    .retro-grid {
+      position: fixed;
+      bottom: 0; left: 50%;
+      width: 240%; height: 45%;
+      transform: translateX(-50%) perspective(350px) rotateX(72deg);
+      transform-origin: bottom center;
+      z-index: 3;
+    }
+    .retro-grid::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,0.55) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,0,204,0.5) 1px, transparent 1px);
+      background-size: 70px 50px;
+      animation: gridScroll 2.5s linear infinite;
+    }
+    @keyframes gridScroll {
+      0%   { background-position: 0 0; }
+      100% { background-position: 0 50px; }
+    }
+    /* Fade out edges */
+    .retro-grid::after {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to right, #06000f 0%, transparent 18%, transparent 82%, #06000f 100%),
+        linear-gradient(to top, transparent 0%, #06000f 100%);
+    }
+
+    /* 5. Horizon line glow */
+    .retro-horizon {
+      position: fixed;
+      bottom: 38%; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #ff00cc, #00e5ff, #ff00cc, transparent);
+      box-shadow: 0 0 18px 6px rgba(255,0,200,0.5);
+      z-index: 4;
+    }
+
+    /* 6. CRT scanlines */
+    .scanlines {
+      position: fixed; inset: 0; z-index: 5;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px, transparent 3px,
+        rgba(0,0,0,0.12) 3px, rgba(0,0,0,0.12) 4px
+      );
+      pointer-events: none;
+    }
+
+    /* 7. Floating retro icons */
+    .retro-icons {
+      position: fixed; inset: 0; z-index: 6;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .ricon {
+      position: absolute;
+      font-size: 2rem;
+      opacity: 0;
+      animation: floatUp var(--dur, 12s) var(--delay, 0s) ease-in-out infinite;
+      filter: drop-shadow(0 0 8px var(--glow, #00e5ff));
+      user-select: none;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) rotate(0deg);   opacity: 0; }
+      10%  { opacity: 0.55; }
+      90%  { opacity: 0.4; }
+      100% { transform: translateY(-15vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* 8. VHS noise flicker */
+    @keyframes vhsFlicker {
+      0%,98%,100% { opacity: 1; }
+      99%          { opacity: 0.92; }
+    }
+    body { animation: vhsFlicker 8s infinite; }
+
+    /* ══════════════════════════════════
+       UI LAYER
+    ══════════════════════════════════ */
+
+    .screen {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 10;
+      padding: 24px 20px;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    .screen.active { opacity: 1; pointer-events: all; }
+
+    /* Logo block */
+    .logo-block {
+      display: flex; flex-direction: column;
+      align-items: center; margin-bottom: 24px;
+    }
+    .logo-img {
+      width: 100px; height: 100px;
+      border-radius: 50%; object-fit: cover;
+      border: 3px solid #ff00cc;
+      box-shadow: 0 0 20px #ff00cc, 0 0 40px rgba(255,0,204,0.4);
+      margin-bottom: 12px;
+    }
+    .logo-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.3rem; letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ff00cc, #00e5ff, #ff00cc);
+      background-size: 200%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: neonShift 3s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(0,229,255,0.5));
+      text-shadow: none;
+    }
+    @keyframes neonShift {
+      0%   { background-position: 0%; }
+      100% { background-position: 200%; }
+    }
+    .logo-sub {
+      font-family: 'VT323', monospace;
+      font-size: 1.1rem; letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #00e5ff;
+      margin-top: 6px;
+      text-shadow: 0 0 8px #00e5ff;
+    }
+
+    /* Glass card — retro tinted */
+    .card {
+      background: rgba(6, 0, 20, 0.72);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(0,229,255,0.28);
+      border-radius: 4px;
+      padding: 28px 36px;
+      width: 100%; max-width: 380px;
+      box-shadow:
+        0 0 0 1px rgba(255,0,204,0.15),
+        0 20px 60px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+      text-align: center;
+    }
+
+    /* Counter */
+    .counter-label {
+      font-family: 'VT323', monospace;
+      font-size: 1.1rem; letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #00e5ff; text-shadow: 0 0 8px #00e5ff;
+      margin-bottom: 16px;
+    }
+    .counter-row {
+      display: flex; align-items: center;
+      justify-content: center; gap: 20px;
+    }
+    .cnt-btn {
+      width: 60px; height: 60px;
+      border-radius: 4px;
+      border: 2px solid rgba(0,229,255,0.4);
+      background: rgba(0,229,255,0.08);
+      color: #00e5ff; font-size: 1.8rem;
+      cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+      transition: all 0.15s; user-select: none;
+      -webkit-user-select: none;
+      text-shadow: 0 0 8px #00e5ff;
+      box-shadow: 0 0 12px rgba(0,229,255,0.15);
+    }
+    .cnt-btn:hover {
+      background: rgba(0,229,255,0.2);
+      box-shadow: 0 0 20px rgba(0,229,255,0.4);
+      transform: scale(1.06);
+    }
+    .cnt-btn:active { transform: scale(0.93); }
+    .cnt-btn.minus {
+      border-color: rgba(255,0,204,0.5);
+      background: rgba(255,0,204,0.08);
+      color: #ff00cc; text-shadow: 0 0 8px #ff00cc;
+      box-shadow: 0 0 12px rgba(255,0,204,0.15);
+    }
+    .cnt-btn.minus:hover { background: rgba(255,0,204,0.2); box-shadow: 0 0 20px rgba(255,0,204,0.4); }
+
+    .cnt-num {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 3.8rem; font-weight: 900; line-height: 1;
+      min-width: 110px; text-align: center;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(255,255,255,0.4), 0 0 40px rgba(0,229,255,0.3);
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid rgba(0,229,255,0.15);
+      margin: 18px 0;
+    }
+
+    .formula {
+      font-family: 'VT323', monospace;
+      font-size: 1.1rem; color: rgba(255,255,255,0.45);
+      letter-spacing: 2px; margin-bottom: 6px;
+    }
+    .total-price {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.8rem; font-weight: 900;
+      color: #ffdd00;
+      text-shadow: 0 0 14px rgba(255,221,0,0.7), 0 0 30px rgba(255,150,0,0.4);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%; max-width: 380px;
+      padding: 16px 28px; border-radius: 4px; border: none;
+      font-family: 'VT323', monospace;
+      font-size: 1.3rem; letter-spacing: 3px;
+      cursor: pointer; transition: all 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      text-transform: uppercase;
+    }
+    .btn-pay {
+      margin-top: 20px;
+      background: linear-gradient(135deg, #ff00cc, #7000ff);
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255,0,204,0.45), 0 8px 24px rgba(112,0,255,0.3);
+      border: 1px solid rgba(255,0,204,0.5);
+    }
+    .btn-pay:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(255,0,204,0.65), 0 12px 32px rgba(112,0,255,0.4);
+    }
+    .btn-pay:active { transform: translateY(0); }
+    .btn-ghost {
+      margin-top: 10px;
+      background: transparent;
+      border: 1px solid rgba(0,229,255,0.35);
+      color: rgba(0,229,255,0.7);
+    }
+    .btn-ghost:hover { background: rgba(0,229,255,0.08); color: #00e5ff; }
+    .btn-new {
+      margin-top: 28px;
+      background: linear-gradient(135deg, #00e5ff, #00aa44);
+      color: #000;
+      box-shadow: 0 0 20px rgba(0,229,255,0.4);
+      border: 1px solid rgba(0,229,255,0.5);
+    }
+    .btn-new:hover { transform: translateY(-2px); box-shadow: 0 0 30px rgba(0,229,255,0.6); }
+
+    /* Payment screen */
+    .pay-summary {
+      display: flex; justify-content: space-around;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(0,229,255,0.15);
+      margin-bottom: 20px;
+    }
+    .sum-item .sum-lbl {
+      font-family: 'VT323', monospace;
+      font-size: 0.9rem; letter-spacing: 3px;
+      text-transform: uppercase; color: #00e5ff;
+      text-shadow: 0 0 6px #00e5ff;
+      margin-bottom: 4px;
+    }
+    .sum-item .sum-val {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.4rem; font-weight: 900;
+    }
+    .sum-item .sum-val.gold {
+      color: #ffdd00;
+      text-shadow: 0 0 12px rgba(255,221,0,0.6);
+    }
+
+    .qr-box {
+      background: #fff; border-radius: 4px;
+      padding: 16px; display: inline-block;
+      box-shadow: 0 0 30px rgba(255,0,204,0.3), 0 0 60px rgba(0,229,255,0.2);
+      border: 2px solid rgba(255,0,204,0.4);
+      min-width: 252px; min-height: 252px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    #qr-code canvas, #qr-code img { display: block; }
+    #qr-img { width: 220px; height: 220px; display: block; }
+
+    .qr-loading {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 12px; color: #333;
+      font-family: 'VT323', monospace;
+      font-size: 1rem; letter-spacing: 2px;
+    }
+    .qr-spinner {
+      width: 40px; height: 40px;
+      border: 3px solid #eee;
+      border-top-color: #ff00cc;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .qr-error {
+      color: #cc0000; font-family: 'VT323', monospace;
+      font-size: 0.9rem; letter-spacing: 1px;
+      max-width: 200px; text-align: center;
+      display: none;
+    }
+
+    .pq-badge {
+      margin-top: 14px;
+      display: flex; align-items: center;
+      justify-content: center; gap: 8px;
+      font-family: 'VT323', monospace;
+      font-size: 0.95rem; letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+    }
+    .pq-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #ff00cc;
+      box-shadow: 0 0 8px #ff00cc;
+      animation: blink 1.6s ease-in-out infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity:1; transform:scale(1); }
+      50%      { opacity:0.3; transform:scale(0.7); }
+    }
+
+    /* Thank-you screen */
+    .ty-card {
+      background: rgba(6, 0, 20, 0.72);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(0,229,255,0.28);
+      border-radius: 4px;
+      padding: 46px 36px;
+      width: 100%; max-width: 380px;
+      box-shadow: 0 0 0 1px rgba(255,0,204,0.15), 0 20px 60px rgba(0,0,0,0.6);
+      text-align: center;
+    }
+    .ty-icon {
+      font-size: 5rem; display: block;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 0 20px rgba(0,229,255,0.7));
+      animation: pop 0.55s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes pop {
+      0%   { transform: scale(0); opacity:0; }
+      60%  { transform: scale(1.22); }
+      100% { transform: scale(1); opacity:1; }
+    }
+    .ty-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 1.8rem;
+      background: linear-gradient(90deg, #ff00cc, #00e5ff, #ff00cc);
+      background-size: 200%;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: neonShift 2s linear infinite;
+      margin-bottom: 14px;
+    }
+    .ty-detail {
+      font-family: 'VT323', monospace;
+      font-size: 1.15rem; letter-spacing: 2px;
+      color: rgba(255,255,255,0.65); margin-bottom: 4px;
+    }
+
+    /* Config notice */
+    .config-notice {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(255,200,0,0.12);
+      border: 1px solid rgba(255,200,0,0.4);
+      border-radius: 4px; padding: 8px 16px;
+      font-family: 'VT323', monospace;
+      font-size: 0.9rem; color: rgba(255,200,0,0.9);
+      z-index: 99; display: none;
+      max-width: 340px; text-align: center; line-height: 1.5;
+    }
+    .config-notice.show { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- ══ RETRO BACKGROUND ══ -->
+<div class="bg"></div>
+<canvas id="stars"></canvas>
+<div class="retro-sun"></div>
+<div class="retro-grid"></div>
+<div class="retro-horizon"></div>
+<div class="scanlines"></div>
+<div class="retro-icons" id="retro-icons"></div>
+
+<!-- ════════════════════════════════════
+     SCHERM 1 — INVOER
+════════════════════════════════════ -->
+<div class="screen active" id="screen-input">
+
+  <div class="logo-block">
+    <img class="logo-img" src="logo.jpg" alt="Logo">
+    <div class="logo-title">Drankbonnen</div>
+    <div class="logo-sub">30+ PARTY · €3 PER BON</div>
+  </div>
+
+  <div class="card">
+    <div class="counter-label">◀ Aantal bonnen ▶</div>
+    <div class="counter-row">
+      <button class="cnt-btn minus" onclick="changeCount(-1)">−</button>
+      <div class="cnt-num" id="cnt">1</div>
+      <button class="cnt-btn plus"  onclick="changeCount(+1)">+</button>
+    </div>
+    <hr class="divider">
+    <div class="formula" id="formula">1 × €3,00</div>
+    <div class="total-price" id="total">€3,00</div>
+  </div>
+
+  <button class="btn btn-pay" onclick="goToPayment()">
+    ► BETALEN VIA PAYCONIQ
+  </button>
+
+</div>
+
+<!-- ════════════════════════════════════
+     SCHERM 2 — BETALING + QR
+════════════════════════════════════ -->
+<div class="screen" id="screen-payment">
+
+  <div class="logo-block" style="margin-bottom:16px;">
+    <div class="logo-title" style="font-size:1rem;">SCAN &amp; BETAAL</div>
+    <div class="logo-sub">Open Payconiq — scan de QR-code</div>
+  </div>
+
+  <div class="card">
+    <div class="pay-summary">
+      <div class="sum-item">
+        <div class="sum-lbl">Bonnen</div>
+        <div class="sum-val" id="pay-cnt">1</div>
+      </div>
+      <div class="sum-item">
+        <div class="sum-lbl">P/stuk</div>
+        <div class="sum-val">€3</div>
+      </div>
+      <div class="sum-item">
+        <div class="sum-lbl">Totaal</div>
+        <div class="sum-val gold" id="pay-total">€3,00</div>
+      </div>
+    </div>
+
+    <div class="qr-box">
+      <!-- Loading -->
+      <div class="qr-loading" id="qr-loading">
+        <div class="qr-spinner"></div>
+        LADEN…
+      </div>
+      <!-- QR afbeelding van Bancontact API -->
+      <img id="qr-img" src="" alt="Payconiq QR" style="display:none;">
+      <!-- Foutmelding -->
+      <div class="qr-error" id="qr-error">❌ Kon QR-code<br>niet laden</div>
+    </div>
+
+    <div class="pq-badge" id="pq-badge">
+      <span class="pq-dot"></span>
+      <span id="pq-status">Wacht op betaling…</span>
+    </div>
+    <div style="font-family:'VT323',monospace;font-size:0.8rem;color:rgba(255,255,255,0.3);margin-top:6px;" id="expires-label"></div>
+  </div>
+
+  <button class="btn btn-pay" id="btn-confirm" onclick="confirmPayment()">
+    ✓ BETALING BEVESTIGEN
+  </button>
+  <button class="btn btn-ghost" onclick="showScreen('screen-input')">
+    ◄ TERUG
+  </button>
+
+</div>
+
+<!-- ════════════════════════════════════
+     SCHERM 3 — BEDANKT
+════════════════════════════════════ -->
+<div class="screen" id="screen-thankyou">
+
+  <div class="ty-card">
+    <span class="ty-icon">✅</span>
+    <div class="ty-title">BEDANKT!</div>
+    <div class="ty-detail" id="ty-detail"></div>
+    <div class="ty-detail">Geniet van het feest! 🎉</div>
+  </div>
+
+  <button class="btn btn-new" onclick="restart()">
+    ↺ NIEUWE BESTELLING
+  </button>
+
+</div>
+
+
+<script>
+// ══════════════════════════════════════════
+//  CONFIGURATIE
+// ══════════════════════════════════════════
+const BACKEND_URL  = '';  // relatief pad — werkt lokaal én live
+const PRIJS_PER_BON = 3;
+
+// ══════════════════════════════════════════
+//  BETALING STATE
+// ══════════════════════════════════════════
+let currentPaymentId = null;
+let pollInterval     = null;
+
+// ══════════════════════════════════════════
+//  RETRO BACKGROUND: STARS
+// ══════════════════════════════════════════
+(function initStars() {
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+    stars = Array.from({ length: 180 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height * 0.62,
+      r: Math.random() * 1.4 + 0.3,
+      twinkle: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.015 + 0.005
+    }));
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.twinkle += s.speed;
+      const alpha = 0.35 + 0.55 * Math.abs(Math.sin(s.twinkle));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+  draw();
+})();
+
+// ══════════════════════════════════════════
+//  RETRO BACKGROUND: FLOATING ICONS
+// ══════════════════════════════════════════
+(function initIcons() {
+  const icons = ['📼','💾','🎮','📟','💿','📺','🕹️','🎵','📱','🖥️','🎸','🌐','☎️','📡','🎲','👾'];
+  const glows  = ['#00e5ff','#ff00cc','#ffdd00','#00ff88','#ff6600'];
+  const container = document.getElementById('retro-icons');
+
+  icons.forEach((icon, i) => {
+    const el = document.createElement('div');
+    el.className = 'ricon';
+    el.textContent = icon;
+    const x = 5 + Math.random() * 90;
+    const dur = 10 + Math.random() * 12;
+    const delay = -(Math.random() * dur);
+    const glow = glows[i % glows.length];
+    el.style.cssText = `left:${x}%;--dur:${dur}s;--delay:${delay}s;--glow:${glow};`;
+    container.appendChild(el);
+  });
+})();
+
+// ══════════════════════════════════════════
+//  APP LOGICA
+// ══════════════════════════════════════════
+let aantal = 1;
+
+function fmt(euro) {
+  return '€' + euro.toFixed(2).replace('.', ',');
+}
+
+function updateInput() {
+  const totaal = aantal * PRIJS_PER_BON;
+  document.getElementById('cnt').textContent     = aantal;
+  document.getElementById('formula').textContent = `${aantal} × €${PRIJS_PER_BON},00`;
+  document.getElementById('total').textContent   = fmt(totaal);
+}
+
+function changeCount(delta) {
+  aantal = Math.max(1, aantal + delta);
+  updateInput();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+async function goToPayment() {
+  const totaal = aantal * PRIJS_PER_BON;
+  const cents  = Math.round(totaal * 100);
+
+  document.getElementById('pay-cnt').textContent   = aantal;
+  document.getElementById('pay-total').textContent = fmt(totaal);
+
+  // Reset QR gebied
+  document.getElementById('qr-loading').style.display = 'flex';
+  document.getElementById('qr-img').style.display     = 'none';
+  document.getElementById('qr-error').style.display   = 'none';
+  document.getElementById('btn-confirm').style.display = 'none';
+  document.getElementById('pq-status').textContent     = 'Betaling aanmaken…';
+  document.getElementById('expires-label').textContent = '';
+  stopPolling();
+
+  showScreen('screen-payment');
+
+  try {
+    const resp = await fetch(`${BACKEND_URL}/api/create-payment`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({
+        amount:      cents,
+        description: `Drankbonnen ${aantal}x`,
+      }),
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error || `HTTP ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    currentPaymentId = data.paymentId;
+
+    // Toon QR-afbeelding van Bancontact
+    const img = document.getElementById('qr-img');
+    img.onload  = () => {
+      document.getElementById('qr-loading').style.display = 'none';
+      img.style.display = 'block';
+      document.getElementById('btn-confirm').style.display = 'flex';
+    };
+    img.onerror = () => {
+      document.getElementById('qr-loading').style.display = 'none';
+      document.getElementById('qr-error').style.display   = 'block';
+      document.getElementById('btn-confirm').style.display = 'flex';
+    };
+    img.src = data.qrCodeUrl;
+
+    document.getElementById('pq-status').textContent = 'Scan met Payconiq…';
+
+    // Vervaltijd tonen
+    if (data.expiresAt) {
+      const exp = new Date(data.expiresAt);
+      const mm  = exp.getMinutes().toString().padStart(2, '0');
+      const ss  = exp.getSeconds().toString().padStart(2, '0');
+      document.getElementById('expires-label').textContent = `Geldig tot ${exp.getHours()}:${mm}:${ss}`;
+    }
+
+    // Auto-detectie betaald via polling
+    startPolling();
+
+  } catch (err) {
+    document.getElementById('qr-loading').style.display = 'none';
+    document.getElementById('qr-error').style.display   = 'block';
+    document.getElementById('qr-error').textContent     = `❌ ${err.message}`;
+    document.getElementById('btn-confirm').style.display = 'flex';
+    document.getElementById('pq-status').textContent    = 'Fout bij aanmaken';
+  }
+}
+
+function startPolling() {
+  stopPolling();
+  pollInterval = setInterval(async () => {
+    if (!currentPaymentId) return;
+    try {
+      const resp = await fetch(`${BACKEND_URL}/api/payment/${currentPaymentId}`);
+      const data = await resp.json();
+      if (data.status === 'SUCCEEDED') {
+        stopPolling();
+        document.getElementById('pq-status').textContent = '✓ Betaling ontvangen!';
+        setTimeout(confirmPayment, 800);
+      }
+    } catch (_) { /* stil falen bij polling */ }
+  }, 3000);
+}
+
+function stopPolling() {
+  if (pollInterval) { clearInterval(pollInterval); pollInterval = null; }
+}
+
+function confirmPayment() {
+  const totaal = aantal * PRIJS_PER_BON;
+  document.getElementById('ty-detail').textContent =
+    `${aantal} bon${aantal > 1 ? 'nen' : ''} · ${fmt(totaal)}`;
+  showScreen('screen-thankyou');
+}
+
+function restart() {
+  stopPolling();
+  currentPaymentId = null;
+  aantal = 1;
+  updateInput();
+  showScreen('screen-input');
+}
+
+updateInput();
+</script>
+</body>
+</html>

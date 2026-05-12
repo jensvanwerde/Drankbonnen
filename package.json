@@ -1,0 +1,12 @@
+{
+  "name": "drankbonnen-server",
+  "version": "1.0.0",
+  "description": "Lokale backend voor Drankbonnen app met Bancontact Pro",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
