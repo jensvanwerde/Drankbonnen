@@ -70,7 +70,13 @@ app.post('/api/create-payment', async (req, res) => {
 
     if (!response.ok) {
       console.error('Bancontact fout:', data);
-      return res.status(response.status).json({ error: data });
+      const msg = data.message || data.error || 'Bancontact API fout';
+      return res.status(response.status).json({ error: msg });
+    }
+
+    // Controleer dat QR code URL bestaat
+    if (!data._links?.qrcode?.href) {
+      return res.status(400).json({ error: 'Geen QR code in response van Bancontact' });
     }
 
     res.json({
@@ -98,7 +104,8 @@ app.get('/api/payment/:id', async (req, res) => {
     const data = await response.json();
 
     if (!response.ok) {
-      return res.status(response.status).json({ error: data });
+      const msg = data.message || data.error || 'Betaaling status ophalen mislukt';
+      return res.status(response.status).json({ error: msg });
     }
 
     res.json({ status: data.status });
