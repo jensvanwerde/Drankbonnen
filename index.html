@@ -189,6 +189,30 @@
       text-shadow: 0 0 8px #00e5ff;
     }
 
+    .step-tracker {
+      font-family: 'VT323', monospace;
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      margin-top: 10px;
+      text-shadow: 0 0 6px rgba(0,229,255,0.2);
+    }
+
+    .step-tracker strong {
+      color: #ffdd00;
+      text-shadow: 0 0 8px rgba(255,221,0,0.6);
+    }
+
+    .event-info {
+      font-family: 'VT323', monospace;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.65);
+      margin-top: 6px;
+    }
+
     /* Glass card — retro tinted */
     .card {
       background: rgba(6, 0, 20, 0.72);
@@ -443,85 +467,6 @@
       color: rgba(255,255,255,0.65); margin-bottom: 4px;
     }
 
-    /* ══════════════════════════════════
-       SPONSOR BANNER — LEFT
-    ══════════════════════════════════ */
-    .sponsor-banner {
-      position: fixed;
-      left: 0; top: 0; bottom: 0;
-      width: 100px;
-      z-index: 12;
-      overflow: hidden;
-      border-right: 1px solid rgba(0,229,255,0.18);
-      background: linear-gradient(
-        to right,
-        rgba(6,0,20,0.88) 0%,
-        rgba(6,0,20,0.60) 100%
-      );
-      display: flex; flex-direction: column;
-      align-items: center;
-    }
-
-    /* Top & bottom fade-out masks */
-    .sponsor-banner::before,
-    .sponsor-banner::after {
-      content: '';
-      position: absolute; left: 0; right: 0;
-      height: 80px; z-index: 2;
-      pointer-events: none;
-    }
-    .sponsor-banner::before {
-      top: 0;
-      background: linear-gradient(to bottom, rgba(6,0,20,1) 0%, transparent 100%);
-    }
-    .sponsor-banner::after {
-      bottom: 0;
-      background: linear-gradient(to top, rgba(6,0,20,1) 0%, transparent 100%);
-    }
-
-    .sponsor-track {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 28px;
-      animation: scrollUp 22s linear infinite;
-      padding: 20px 0;
-    }
-    @keyframes scrollUp {
-      0%   { transform: translateY(0); }
-      100% { transform: translateY(-50%); }
-    }
-
-    .sponsor-item {
-      display: flex; flex-direction: column;
-      align-items: center; gap: 4px;
-      padding: 10px 8px; width: 84px;
-      border-radius: 4px;
-      border: 1px solid rgba(0,229,255,0.15);
-      background: rgba(0,229,255,0.04);
-      cursor: default;
-      transition: border-color 0.3s, background 0.3s;
-    }
-    .sponsor-item:hover {
-      border-color: rgba(255,0,204,0.4);
-      background: rgba(255,0,204,0.07);
-    }
-
-    .sponsor-logo {
-      width: 68px; height: 68px;
-      object-fit: contain;
-      filter: grayscale(30%) brightness(0.9);
-      border-radius: 3px;
-    }
-    .sponsor-name {
-      font-family: 'VT323', monospace;
-      font-size: 0.7rem; letter-spacing: 1px;
-      text-transform: uppercase;
-      color: rgba(0,229,255,0.6);
-      text-align: center; line-height: 1.2;
-      word-break: break-all;
-    }
-
     /* Config notice */
     .config-notice {
       position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
@@ -534,57 +479,24 @@
       max-width: 340px; text-align: center; line-height: 1.5;
     }
     .config-notice.show { display: block; }
+
+    @media (max-width: 720px) {
+      body { overflow: auto; }
+      .screen { padding: 16px 14px; }
+      .card { padding: 22px 20px; max-width: 100%; }
+      .logo-img { width: 84px; height: 84px; }
+      .logo-title { font-size: 1.15rem; }
+      .logo-sub { font-size: 1rem; letter-spacing: 3px; }
+      .cnt-btn { width: 54px; height: 54px; font-size: 1.6rem; }
+      .cnt-num { min-width: 90px; font-size: 3rem; }
+      .btn { font-size: 1.15rem; padding: 14px 22px; }
+      .pay-summary { flex-direction: column; gap: 14px; }
+      .qr-box { min-width: 220px; min-height: 220px; }
+      .step-tracker { font-size: 0.85rem; }
+    }
   </style>
 </head>
 <body>
-
-<!-- ══ SPONSOR BANNER ══ -->
-<div class="sponsor-banner">
-  <div class="sponsor-track" id="sponsor-track">
-    <!-- Sponsors -->
-    <div class="sponsor-item">
-      <img class="sponsor-logo" src="Image/184736_1338797080_198.jpg" alt="Sponsor">
-    </div>
-    <div class="sponsor-item">
-      <img class="sponsor-logo" src="Image/299193597_483567810443478_2695303094252784917_n.jpg" alt="Sponsor">
-    </div>
-    <div class="sponsor-item">
-      <img class="sponsor-logo" src="Image/3%5B5987%5D.jpg" alt="Sponsor">
-    </div>
-    <div class="sponsor-item">
-      <img class="sponsor-logo" src="Image/Afbeelding5.png" alt="Sponsor">
-    </div>
-    <div class="sponsor-item">
-      <img class="sponsor-logo" src="Image/bollen%20energy.JPG" alt="Bollen Energy">
-      <div class="sponsor-name">Bollen Energy</div>
-    </div>
-    <div class="sponsor-item">
-      <img class="sponsor-logo" src="Image/camp4fun.png" alt="Camp4Fun">
-      <div class="sponsor-name">Camp4Fun</div>
-    </div>
-    <!-- Duplicate for seamless loop -->
-    <div class="sponsor-item">
-      <img class="sponsor-logo" src="Image/184736_1338797080_198.jpg" alt="Sponsor">
-    </div>
-    <div class="sponsor-item">
-      <img class="sponsor-logo" src="Image/299193597_483567810443478_2695303094252784917_n.jpg" alt="Sponsor">
-    </div>
-    <div class="sponsor-item">
-      <img class="sponsor-logo" src="Image/3%5B5987%5D.jpg" alt="Sponsor">
-    </div>
-    <div class="sponsor-item">
-      <img class="sponsor-logo" src="Image/Afbeelding5.png" alt="Sponsor">
-    </div>
-    <div class="sponsor-item">
-      <img class="sponsor-logo" src="Image/bollen%20energy.JPG" alt="Bollen Energy">
-      <div class="sponsor-name">Bollen Energy</div>
-    </div>
-    <div class="sponsor-item">
-      <img class="sponsor-logo" src="Image/camp4fun.png" alt="Camp4Fun">
-      <div class="sponsor-name">Camp4Fun</div>
-    </div>
-  </div>
-</div>
 
 <!-- ══ RETRO BACKGROUND ══ -->
 <div class="bg"></div>
@@ -603,7 +515,9 @@
   <div class="logo-block">
     <img class="logo-img" src="logo.jpg" alt="Logo">
     <div class="logo-title">Drankbonnen</div>
-    <div class="logo-sub">30+ PARTY · €3 PER BON</div>
+    <div class="logo-sub">30+ PARTY · Drankbonnen & InkomTicket</div>
+    <div class="step-tracker"><strong>Stap 1</strong> van 3 — kies het aantal bonnen</div>
+    <div class="event-info">Einde bonnen 02:30</div>
   </div>
 
   <div class="card">
@@ -623,31 +537,69 @@
     <div class="total-price" id="total">€3,00</div>
   </div>
 
-  <button type="button" class="btn btn-pay" onclick="goToPayment()">
-    ► BETALEN VIA PAYCONIQ
+  <button type="button" class="btn btn-pay" onclick="selectMode('bonnen'); goToPayment()">
+    ► BETALEN VIA BANCONTACT
+  </button>
+  <button type="button" class="btn btn-ghost" onclick="selectMode('inkom'); showScreen('screen-ticket')">
+    InkomTicket kopen
   </button>
 
 </div>
+<div class="screen" id="screen-ticket">
 
+  <div class="logo-block">
+    <img class="logo-img" src="logo.jpg" alt="Logo">
+    <div class="logo-title">InkomTicket</div>
+    <div class="logo-sub">Kies aantal tickets · €13 per ticket</div>
+    <div class="step-tracker"><strong>Stap 1</strong> van 3 — kies het aantal tickets</div>
+    <div class="event-info">Toegang tot het feest</div>
+  </div>
+
+  <div class="card">
+    <div class="counter-label">◀ Aantal tickets ▶</div>
+    <div class="counter-row">
+      <button type="button" class="cnt-btn minus" onclick="changeCount(-1)">−</button>
+      <div class="cnt-num">1</div>
+      <button type="button" class="cnt-btn plus" onclick="changeCount(+1)">+</button>
+    </div>
+    <div class="quick-row">
+      <button type="button" class="quick-btn" onclick="setCount(2)">2</button>
+      <button type="button" class="quick-btn" onclick="setCount(4)">4</button>
+      <button type="button" class="quick-btn" onclick="setCount(6)">6</button>
+    </div>
+    <hr class="divider">
+    <div class="formula">1 × €13,00</div>
+    <div class="total-price">€13,00</div>
+  </div>
+
+  <button type="button" class="btn btn-pay" onclick="selectMode('inkom'); goToPayment()">
+    ► BETALEN VIA BANCONTACT
+  </button>
+  <button type="button" class="btn btn-ghost" onclick="selectMode('bonnen'); showScreen('screen-input')">
+    ◄ Terug naar bonnen
+  </button>
+
+</div>
 <!-- ════════════════════════════════════
      SCHERM 2 — BETALING + QR
 ════════════════════════════════════ -->
 <div class="screen" id="screen-payment">
 
   <div class="logo-block" style="margin-bottom:16px;">
-    <div class="logo-title" style="font-size:1rem;">SCAN &amp; BETAAL</div>
-    <div class="logo-sub">Open Payconiq — scan de QR-code</div>
+    <div class="logo-title" id="pay-mode-title" style="font-size:1rem;">SCAN &amp; BETAAL</div>
+    <div class="logo-sub" id="pay-mode-subtitle">Open Bancontact — scan de QR-code</div>
+    <div class="step-tracker"><strong>Stap 2</strong> van 3 — scan met je Bancontact-app</div>
   </div>
 
   <div class="card">
     <div class="pay-summary">
       <div class="sum-item">
-        <div class="sum-lbl">Bonnen</div>
+        <div class="sum-lbl" id="pay-type-label">Bonnen</div>
         <div class="sum-val" id="pay-cnt">1</div>
       </div>
       <div class="sum-item">
         <div class="sum-lbl">P/stuk</div>
-        <div class="sum-val">€3</div>
+        <div class="sum-val" id="pay-unit">€3</div>
       </div>
       <div class="sum-item">
         <div class="sum-lbl">Totaal</div>
@@ -662,7 +614,7 @@
         LADEN…
       </div>
       <!-- QR afbeelding van Bancontact API -->
-      <img id="qr-img" src="" alt="Payconiq QR" style="display:none;">
+      <img id="qr-img" src="" alt="Bancontact QR-code" style="display:none;">
       <!-- Foutmelding -->
       <div class="qr-error" id="qr-error">❌ Kon QR-code<br>niet laden</div>
     </div>
@@ -677,7 +629,7 @@
   <button type="button" class="btn btn-pay" id="btn-confirm" onclick="confirmPayment()">
     ✓ BETALING BEVESTIGEN
   </button>
-  <button type="button" class="btn btn-ghost" onclick="showScreen('screen-input')">
+  <button type="button" class="btn btn-ghost" onclick="goBackToSelection()">
     ◄ TERUG
   </button>
 
@@ -691,6 +643,7 @@
   <div class="ty-card">
     <span class="ty-icon">✅</span>
     <div class="ty-title">BEDANKT!</div>
+    <div class="step-tracker"><strong>Stap 3</strong> van 3 — betaling afgerond</div>
     <div class="ty-detail" id="ty-detail"></div>
     <div class="ty-detail">Geniet van het feest! 🎉</div>
   </div>
@@ -777,17 +730,20 @@ let pollInterval     = null;
 // ══════════════════════════════════════════
 //  APP LOGICA
 // ══════════════════════════════════════════
+const PRIJZEN = { bonnen: 3, inkom: 13 };
 let aantal = 1;
+let currentMode = 'bonnen';
 
 function fmt(euro) {
   return '€' + euro.toFixed(2).replace('.', ',');
 }
 
 function updateInput() {
-  const totaal = aantal * PRIJS_PER_BON;
-  document.getElementById('cnt').textContent     = aantal;
-  document.getElementById('formula').textContent = `${aantal} × €${PRIJS_PER_BON},00`;
-  document.getElementById('total').textContent   = fmt(totaal);
+  const price = PRIJZEN[currentMode];
+  const totaal = aantal * price;
+  document.querySelectorAll('.cnt-num').forEach(e => e.textContent = aantal);
+  document.querySelectorAll('.formula').forEach(e => e.textContent = `${aantal} × €${price},00`);
+  document.querySelectorAll('.total-price').forEach(e => e.textContent = fmt(totaal));
 }
 
 function changeCount(delta) {
@@ -800,17 +756,32 @@ function setCount(n) {
   updateInput();
 }
 
+function selectMode(mode) {
+  currentMode = mode;
+  updateInput();
+}
+
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
 }
 
-async function goToPayment() {
-  const totaal = aantal * PRIJS_PER_BON;
-  const cents  = Math.round(totaal * 100);
+function goBackToSelection() {
+  showScreen(currentMode === 'bonnen' ? 'screen-input' : 'screen-ticket');
+}
 
+async function goToPayment() {
+  const price = PRIJZEN[currentMode];
+  const totaal = aantal * price;
+  const cents  = Math.round(totaal * 100);
   document.getElementById('pay-cnt').textContent   = aantal;
   document.getElementById('pay-total').textContent = fmt(totaal);
+  document.getElementById('pay-unit').textContent  = `€${price}`;
+  document.getElementById('pay-type-label').textContent = currentMode === 'bonnen' ? 'Bonnen' : 'Tickets';
+  document.getElementById('pay-mode-title').textContent = currentMode === 'bonnen' ? 'SCAN & BETAL VOOR BONNEN' : 'SCAN & BETAL VOOR INKOMTICKET';
+  document.getElementById('pay-mode-subtitle').textContent = currentMode === 'bonnen'
+    ? 'Open Bancontact — scan de QR-code'
+    : 'Open Bancontact — scan de QR-code voor je inkomticket';
 
   // Reset QR gebied
   document.getElementById('qr-loading').style.display = 'flex';
@@ -829,7 +800,9 @@ async function goToPayment() {
       headers: { 'Content-Type': 'application/json' },
       body:    JSON.stringify({
         amount:      cents,
-        description: `Drankbonnen ${aantal}x`,
+        description: currentMode === 'bonnen'
+          ? `Drankbonnen ${aantal}x`
+          : `InkomTicket ${aantal}x`,
       }),
     });
 
@@ -853,9 +826,10 @@ async function goToPayment() {
       document.getElementById('qr-error').style.display   = 'block';
       document.getElementById('btn-confirm').style.display = 'flex';
     };
+    img.alt = currentMode === 'bonnen' ? 'Bancontact QR-code Drankbonnen' : 'Bancontact QR-code InkomTicket';
     img.src = data.qrCodeUrl;
 
-    document.getElementById('pq-status').textContent = 'Scan met Payconiq…';
+    document.getElementById('pq-status').textContent = 'Scan de QR-code met Bancontact…';
 
     // Vervaltijd tonen
     if (data.expiresAt) {
@@ -898,9 +872,10 @@ function stopPolling() {
 }
 
 function confirmPayment() {
-  const totaal = aantal * PRIJS_PER_BON;
+  const totaal = aantal * PRIJZEN[currentMode];
+  const itemLabel = currentMode === 'bonnen' ? `bon${aantal > 1 ? 'nen' : ''}` : `ticket${aantal > 1 ? 's' : ''}`;
   document.getElementById('ty-detail').textContent =
-    `${aantal} bon${aantal > 1 ? 'nen' : ''} · ${fmt(totaal)}`;
+    `${aantal} ${itemLabel} · ${fmt(totaal)}`;
   showScreen('screen-thankyou');
 }
 
@@ -908,6 +883,7 @@ function restart() {
   stopPolling();
   currentPaymentId = null;
   aantal = 1;
+  currentMode = 'bonnen';
   updateInput();
   showScreen('screen-input');
 }
